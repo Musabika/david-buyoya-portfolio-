@@ -107,6 +107,12 @@ call("/api/profile", "POST", {"name": "David Buyoya", "admin_password_hash": "x"
 row = server.get_db().execute("SELECT value FROM profile WHERE key='admin_password_hash'").fetchone()[0]
 check("profile editor cannot overwrite the password", row != "x")
 
+check("social link saves",
+      call("/api/profile", "POST", {"linkedin": "https://www.linkedin.com/in/example"}, token)[0] == 200
+      and call("/api/data")[1]["profile"].get("linkedin") == "https://www.linkedin.com/in/example")
+check("unsafe social link is rejected",
+      call("/api/profile", "POST", {"facebook": "javascript:alert(1)"}, token)[0] == 400)
+
 check("short new password rejected",
       call("/api/change-password", "POST", {"current_password": "admin", "new_password": "short"}, token)[0] == 400)
 check("password change works",

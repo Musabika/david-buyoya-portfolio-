@@ -32,8 +32,10 @@ SESSIONS = {}  # token -> expiry timestamp (kept in memory; restart logs everyon
 
 # Field names the profile editor may change. The password is changed only
 # through /api/change-password.
+SOCIAL_FIELDS = {"linkedin", "scholar", "orcid", "researchgate", "x", "facebook",
+                 "instagram", "youtube"}
 PROFILE_FIELDS = {"name", "title", "institution", "email", "phone", "location", "bio",
-                  "linkedin", "orcid", "scholar", "researchgate", "photo_url", "cv_url"}
+                  "whatsapp", "photo_url", "cv_url"} | SOCIAL_FIELDS
 
 PROTECTED_GET = {"/api/messages", "/api/analytics"}
 
@@ -643,8 +645,15 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
             conn = get_db()
             c = conn.cursor()
             for k, v in data.items():
-                if k in PROFILE_FIELDS:
-                    c.execute("INSERT OR REPLACE INTO profile (key, value) VALUES (?, ?)", (k, str(v)))
+                if k not in PROFILE_FIELDS:
+                    continue
+                v = str(v).strip()[:2000]
+                # Social links must be full https:// web addresses (or empty)
+                if k in SOCIAL_FIELDS and v and not (v.lower().startswith("https://") and " " not in v):
+                    conn.close()
+                    self.send_json({"status": "error", "message": f"The {k} link must start with https://"}, status=400)
+                    return
+                c.execute("INSERT OR REPLACE INTO profile (key, value) VALUES (?, ?)", (k, v))
             conn.commit()
             conn.close()
             self.send_json({"status": "success", "message": "Profile updated successfully"})

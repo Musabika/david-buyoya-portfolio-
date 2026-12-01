@@ -853,6 +853,43 @@
                 <textarea id="profBio" class="form-control" style="min-height:90px;">MSc Candidate in Biodiversity Conservation &amp; Natural Resources Management and UR-CoEB Research Fellow dedicated to ecological monitoring, ant and terrestrial arthropod taxonomy, landscape integrity assessments, and ecosystem restoration across Rwanda and the Albertine Rift.</textarea>
               </div>
 
+              <h3 style="font-size:1.05rem; color:#0f172a; font-weight:700; margin:24px 0 4px;">Social media</h3>
+              <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px;">Paste the full link to each account. An icon appears on the website only for links you fill in. Email and WhatsApp icons use the contact details above.</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px 16px;">
+                <div class="form-group">
+                  <label class="form-label" for="soc_linkedin">LinkedIn</label>
+                  <input type="url" id="soc_linkedin" data-social="linkedin" class="form-control" placeholder="https://www.linkedin.com/in/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_scholar">Google Scholar</label>
+                  <input type="url" id="soc_scholar" data-social="scholar" class="form-control" placeholder="https://scholar.google.com/citations?user=..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_orcid">ORCID</label>
+                  <input type="url" id="soc_orcid" data-social="orcid" class="form-control" placeholder="https://orcid.org/0000-..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_researchgate">ResearchGate</label>
+                  <input type="url" id="soc_researchgate" data-social="researchgate" class="form-control" placeholder="https://www.researchgate.net/profile/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_x">X (Twitter)</label>
+                  <input type="url" id="soc_x" data-social="x" class="form-control" placeholder="https://x.com/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_facebook">Facebook</label>
+                  <input type="url" id="soc_facebook" data-social="facebook" class="form-control" placeholder="https://www.facebook.com/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_instagram">Instagram</label>
+                  <input type="url" id="soc_instagram" data-social="instagram" class="form-control" placeholder="https://www.instagram.com/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_youtube">YouTube</label>
+                  <input type="url" id="soc_youtube" data-social="youtube" class="form-control" placeholder="https://www.youtube.com/@..." pattern="https://.*">
+                </div>
+              </div>
+
               <div style="padding-top:16px; border-top:1px solid #e2e8f0; margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
                 <button type="submit" class="btn-primary" style="padding:10px 24px;">Save Profile Changes</button>
                 <button type="button" id="backupDataBtn" class="btn-outline" style="font-size:0.82rem; color:#0f172a; border-color:#cbd5e1;">💾 Download Database Backup</button>
@@ -1413,6 +1450,9 @@
         if (document.getElementById('profPhone')) document.getElementById('profPhone').value = p.phone || '';
         if (document.getElementById('profLoc')) document.getElementById('profLoc').value = p.location || '';
         if (document.getElementById('profBio')) document.getElementById('profBio').value = p.bio || '';
+        document.querySelectorAll('[data-social]').forEach(input => {
+          input.value = p[input.dataset.social] || '';
+        });
       } catch (e) {
         console.warn('Profile load error:', e);
       }
@@ -1429,13 +1469,17 @@
         location: document.getElementById('profLoc').value,
         bio: document.getElementById('profBio').value
       };
+      document.querySelectorAll('[data-social]').forEach(input => {
+        payload[input.dataset.social] = input.value.trim();
+      });
 
-      await api('/api/profile', {
+      const res = await api('/api/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      showToast('Profile updated across the entire website!');
+      const data = await res.json().catch(() => ({}));
+      showToast(res.ok ? 'Profile updated across the entire website!' : (data.message || 'Could not save the profile'));
     });
 
     async function exportBackup() {

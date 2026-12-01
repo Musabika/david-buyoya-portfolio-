@@ -819,6 +819,11 @@
               </div>
             </li>
           </ul>
+
+          <div class="social-block">
+            <span class="social-label">Find David online</span>
+            <div class="social-links" data-social-links aria-label="David Buyoya on social media"></div>
+          </div>
         </div>
 
         <!-- Working Contact Form -->
@@ -854,6 +859,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
+      <div class="social-links social-links--footer" data-social-links aria-label="David Buyoya on social media"></div>
       <p class="footer-copy">&copy; 2026 by David Buyoya. All rights reserved.</p>
       <p class="footer-sub">Centre of Excellence in Biodiversity &amp; Natural Resource Management (CoEB) &bull; University of Rwanda</p>
     </div>
@@ -923,6 +929,9 @@
         const res = await fetch('/api/data');
         if (!res.ok) throw new Error('API not available');
         const data = await res.json();
+
+        // 0. Social media icons (links are set in the admin dashboard)
+        if (data.profile && window.renderSocialLinks) renderSocialLinks(data.profile);
 
         // 1. Render Dynamic Publications
         const pubsCont = document.getElementById('dynamicPubsContainer');

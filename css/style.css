@@ -1384,6 +1384,65 @@ textarea.form-control {
   margin-bottom: 8px;
 }
 
+/* Social media icons */
+.social-block {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.social-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.social-links--footer {
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.social-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: var(--accent-emerald);
+  /* leaf-like shape, a nod to David's conservation work */
+  border-radius: 55% 45% 50% 50% / 45% 55% 45% 55%;
+  transition: var(--transition);
+}
+
+.social-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.social-icon:hover,
+.social-icon:focus-visible {
+  background: var(--accent-gold);
+  color: var(--primary);
+  transform: translateY(-3px) rotate(-6deg);
+}
+
+.social-icon:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
 .footer-sub {
   font-size: 0.8rem;
   color: #64748b;
