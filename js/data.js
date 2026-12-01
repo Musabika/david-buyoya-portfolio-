@@ -22,8 +22,8 @@ const SITE_DATA = {
     {
       title: "Formicidae &bull; Ant Taxonomy",
       subtitle: "Royal Belgian Institute of Natural Sciences / GTI Training",
-      image: "https://images.unsplash.com/photo-1598454444233-9dc334394ed3?auto=format&fit=crop&w=1600&q=85",
-      thumb: "https://images.unsplash.com/photo-1598454444233-9dc334394ed3?auto=format&fit=crop&w=200&q=80",
+      image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85",
+      thumb: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=200&q=80",
       description: "Morphological identification, specimen mounting, and taxonomic keys for African ant subfamilies and genera."
     },
     {

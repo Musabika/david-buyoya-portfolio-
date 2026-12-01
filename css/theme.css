@@ -208,7 +208,7 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .ark-card-count { color: var(--accent-ink); font-weight: 700; }
 
 /* Quote */
-.wisdom-section { background: #ffffff; padding-top: 96px; }
+.wisdom-section { background: #ffffff; padding: 96px 0 72px; }
 .wisdom-quote {
   font-family: var(--font-script);
   font-style: italic;

@@ -191,6 +191,11 @@ def init_db():
     for key, value in DEFAULT_LINKS.items():
         c.execute("INSERT OR IGNORE INTO profile (key, value) VALUES (?, ?)", (key, value))
 
+    # An old stock photo (a car on a hill, mislabelled as ants) was used as a
+    # blog cover; swap it for a forest photo in existing databases too.
+    c.execute("UPDATE blogs SET image_url=REPLACE(image_url, ?, ?) WHERE image_url LIKE ?",
+              ("photo-1598454444233-9dc334394ed3", "photo-1448375240586-882707db888b", "%1598454444233%"))
+
     # Seed publications if empty
     c.execute("SELECT COUNT(*) FROM publications")
     if c.fetchone()[0] == 0:
@@ -225,7 +230,7 @@ def init_db():
 During our intensive capacity-building course with the Belgian National Focal Point to the Global Taxonomy Initiative (GTI) and the Royal Belgian Institute of Natural Sciences, we examined diagnostic morphological characters across major African subfamilies: Dorylinae, Myrmicinae, Ponerinae, and Formicinae.
 
 Using precision micro-dissection and point-mounting techniques, we assembled reference collections from Rwandan remnant forests. Monitoring the presence of cryptic leaf-litter foragers versus opportunistic open-ground species provides a quantifiable index of ecological integrity across restored agricultural matrices.""",
-                "https://images.unsplash.com/photo-1598454444233-9dc334394ed3?auto=format&fit=crop&w=1200&q=85",
+                "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=85",
                 "5 min read",
                 284
             ),
@@ -598,7 +603,7 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
             author = data.get("author", "David Buyoya")
             summary = data.get("summary", "")
             content = data.get("content", "")
-            image_url = data.get("image_url", "https://images.unsplash.com/photo-1598454444233-9dc334394ed3?auto=format&fit=crop&w=1200&q=85")
+            image_url = data.get("image_url", "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=85")
             read_time = data.get("read_time", "4 min read")
             status = data.get("status", "published")
 
