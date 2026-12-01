@@ -15,8 +15,8 @@ const SITE_DATA = {
     {
       title: "Mukura Forest & Biosphere Reserve",
       subtitle: "Western Rwanda &bull; UNESCO Biodiversity Assessment",
-      image: "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1600&q=85",
-      thumb: "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=200&q=80",
+      image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85",
+      thumb: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=200&q=80",
       description: "Biodiversity and water quality monitoring within Mukura Forest Biosphere Reserve, published in RJESTE."
     },
     {

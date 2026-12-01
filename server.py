@@ -191,6 +191,10 @@ def init_db():
     for key, value in DEFAULT_LINKS.items():
         c.execute("INSERT OR IGNORE INTO profile (key, value) VALUES (?, ?)", (key, value))
 
+    # The old blog cover showed a car on a hill; swap it for a forest photo.
+    c.execute("UPDATE blogs SET image_url=REPLACE(image_url, ?, ?) WHERE image_url LIKE ?",
+              ("photo-1516426122078-c23e76319801", "photo-1448375240586-882707db888b", "%1516426122078%"))
+
     # Seed publications if empty
     c.execute("SELECT COUNT(*) FROM publications")
     if c.fetchone()[0] == 0:
@@ -238,7 +242,7 @@ Using precision micro-dissection and point-mounting techniques, we assembled ref
                 """Across Rwanda's high-relief landscapes, remnant forest patches harbor irreplaceable biodiversity relics of the once continuous Albertine Rift forest belt. In our collaborative research between UR-CoEB and the Rwanda Forestry Authority (RFA), we conducted rigorous multi-taxa surveys to measure edge effects, canopy density, and invertebrate bio-indicators.
 
 Our findings emphasize that isolated fragments—even those under 10 hectares—act as critical stepping stones for pollinators and predatory arthropods. Strategic buffer zones planted with indigenous tree species significantly attenuate edge degradation and protect microclimatic moisture regimes.""",
-                "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1200&q=85",
+                "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=85",
                 "4 min read",
                 195
             ),
