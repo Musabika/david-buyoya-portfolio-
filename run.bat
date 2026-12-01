@@ -7,7 +7,7 @@ echo ========================================================
 echo.
 echo Local Website:    http://localhost:8000
 echo Admin Dashboard:  http://localhost:8000/admin.html
-echo Default Password: admin
+echo First login password: admin (change it in Profile ^& Settings)
 echo.
 echo Opening browser in 2 seconds...
 start "" "http://localhost:8000"

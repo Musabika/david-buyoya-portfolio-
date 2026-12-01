@@ -377,9 +377,43 @@
       .admin-main { margin-left: 70px; width: calc(100% - 70px); }
       .metric-grid { grid-template-columns: 1fr; }
     }
+    /* Login screen */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #0a1628;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .login-overlay.hidden { display: none; }
+    .login-card {
+      background: #fff; border-radius: 12px; padding: 32px;
+      width: 100%; max-width: 380px; box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+    .login-card h2 { font-size: 1.3rem; color: #0f172a; margin-bottom: 4px; }
+    .login-card p { font-size: .88rem; color: #64748b; margin-bottom: 20px; }
+    .login-error { color: #b91c1c; font-size: .85rem; min-height: 1.2em; margin-top: 10px; }
+    .warn-banner {
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      padding: 10px 14px; border-radius: 8px; font-size: .88rem; margin-bottom: 18px;
+    }
   </style>
 </head>
 <body class="admin-body">
+
+  <!-- ==================== LOGIN ==================== -->
+  <div class="login-overlay" id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <h2>Admin login</h2>
+      <p>Enter the dashboard password to manage the website.</p>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; margin-top:14px; padding:10px;">Log in</button>
+      <div class="login-error" id="loginError"></div>
+      <a href="index.html" style="display:block; margin-top:14px; font-size:.85rem; color:#64748b;">&larr; Back to website</a>
+    </form>
+  </div>
 
   <!-- ==================== SIDEBAR ==================== -->
   <aside class="admin-sidebar">
@@ -776,6 +810,9 @@
         <div style="max-width:800px;">
           <h2 style="font-size:1.3rem; color:#0f172a; font-weight:700; margin-bottom:8px;">Profile &amp; Account Settings</h2>
           <p style="font-size:0.88rem; color:#64748b; margin-bottom:24px;">Update contact details, institutional affiliations, and security.</p>
+          <div class="warn-banner" id="defaultPwBanner" style="display:none;">
+            You are still using the default password <strong>admin</strong>. Change it below before putting the site online.
+          </div>
 
           <div class="form-drawer">
             <form id="profileForm">
@@ -822,6 +859,27 @@
               </div>
             </form>
           </div>
+
+          <div class="form-drawer" style="margin-top:24px;">
+            <h3 style="font-size:1.05rem; color:#0f172a; font-weight:700; margin-bottom:14px;">Change admin password</h3>
+            <form id="passwordForm">
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="pwCurrent">Current password</label>
+                <input type="password" id="pwCurrent" class="form-control" autocomplete="current-password" required>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="pwNew">New password (8+ characters)</label>
+                  <input type="password" id="pwNew" class="form-control" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pwConfirm">Repeat new password</label>
+                  <input type="password" id="pwConfirm" class="form-control" minlength="8" autocomplete="new-password" required>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" style="padding:10px 24px;">Change password</button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -832,14 +890,115 @@
   <div class="admin-toast" id="adminToast">Action completed successfully</div>
 
   <script>
-    // Admin Dashboard Logic
-    document.addEventListener('DOMContentLoaded', () => {
-      initTabs();
+    /* ---------------- Login & secure requests ---------------- */
+    const TOKEN_KEY = 'dbAdminToken';
+    function getToken() {
+      try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return window.__adminToken || ''; }
+    }
+    function setToken(t) {
+      window.__adminToken = t;
+      try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    }
+
+    // Escape text before putting it into the page, so a visitor's message
+    // can never inject code into the dashboard.
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    // fetch() wrapper that sends the login token and shows the login screen if it expired.
+    async function api(url, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      const token = getToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(url, Object.assign({}, options, { headers }));
+      if (res.status === 401 && url !== '/api/login') {
+        setToken('');
+        showLogin('Your session ended. Please log in again.');
+        throw new Error('Login required');
+      }
+      return res;
+    }
+
+    function showLogin(msg) {
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('loginError').textContent = msg || '';
+      document.getElementById('loginPassword').focus();
+    }
+
+    function loadAll() {
       loadAnalytics();
       loadBlogs();
       loadPublications();
       loadMessages();
       loadProfile();
+    }
+
+    async function startDashboard() {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      loadAll();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('loginPassword').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.token) {
+        setToken(data.token);
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('defaultPwBanner').style.display = data.default_password ? 'block' : 'none';
+        startDashboard();
+        if (data.default_password) showToast('Please change the default password in Profile settings.');
+      } else {
+        document.getElementById('loginError').textContent = data.message || 'Login failed';
+      }
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const current = document.getElementById('pwCurrent').value;
+      const next = document.getElementById('pwNew').value;
+      if (next !== document.getElementById('pwConfirm').value) {
+        showToast('The new passwords do not match.');
+        return;
+      }
+      const res = await api('/api/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_password: current, new_password: next })
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || (res.ok ? 'Password changed' : 'Could not change password'));
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('defaultPwBanner').style.display = 'none';
+      }
+    });
+
+    // Admin Dashboard Logic
+    document.addEventListener('DOMContentLoaded', async () => {
+      initTabs();
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try { await api('/api/logout', { method: 'POST' }); } catch (e) {}
+        setToken('');
+        showLogin('You have logged out.');
+      });
+      if (getToken()) {
+        try {
+          const res = await api('/api/session');
+          const data = await res.json();
+          if (data.logged_in) { startDashboard(); } else { setToken(''); showLogin(); }
+        } catch (e) { /* login screen already shown */ }
+      } else {
+        showLogin();
+      }
 
       document.getElementById('refreshDataBtn').addEventListener('click', () => {
         loadAnalytics();
@@ -894,7 +1053,7 @@
     /* ---------------- Analytics ---------------- */
     async function loadAnalytics() {
       try {
-        const res = await fetch('/api/analytics');
+        const res = await api('/api/analytics');
         if (!res.ok) throw new Error('API offline');
         const data = await res.json();
 
@@ -913,7 +1072,7 @@
           cContainer.innerHTML += `
             <div>
               <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;">
-                <span><strong>${c.country}</strong></span>
+                <span><strong>${esc(c.country)}</strong></span>
                 <span style="color:#64748b;">${c.count} views (${pct}%)</span>
               </div>
               <div style="height:6px; background:#f1f5f9; border-radius:3px; overflow:hidden;">
@@ -930,7 +1089,7 @@
           dContainer.innerHTML += `
             <div style="flex:1; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
               <div style="font-size:1.1rem;">${d.device === 'Mobile' ? '📱' : '💻'}</div>
-              <strong style="font-size:0.88rem; color:#0f172a;">${d.device}</strong>
+              <strong style="font-size:0.88rem; color:#0f172a;">${esc(d.device)}</strong>
               <div style="font-size:0.75rem; color:#64748b;">${d.count} visits</div>
             </div>
           `;
@@ -942,13 +1101,13 @@
         data.recent_visitors.forEach(v => {
           vBody.innerHTML += `
             <tr>
-              <td style="font-size:0.8rem; color:#64748b;">${v.timestamp}</td>
-              <td><span class="badge-status ${v.type === 'pageview' ? 'published' : 'draft'}">${v.type}</span></td>
-              <td><code>${v.ip}</code></td>
-              <td><strong>${v.country}</strong>, ${v.city}</td>
-              <td>${v.device}</td>
-              <td style="color:var(--secondary); font-weight:600;">${v.target}</td>
-              <td style="font-size:0.8rem; color:#64748b;">${v.referrer || 'Direct'}</td>
+              <td style="font-size:0.8rem; color:#64748b;">${esc(v.timestamp)}</td>
+              <td><span class="badge-status ${v.type === 'pageview' ? 'published' : 'draft'}">${esc(v.type)}</span></td>
+              <td><code>${esc(v.ip)}</code></td>
+              <td><strong>${esc(v.country)}</strong>, ${esc(v.city)}</td>
+              <td>${esc(v.device)}</td>
+              <td style="color:var(--secondary); font-weight:600;">${esc(v.target)}</td>
+              <td style="font-size:0.8rem; color:#64748b;">${esc(v.referrer || 'Direct')}</td>
             </tr>
           `;
         });
@@ -1029,10 +1188,10 @@
       };
 
       try {
-        const res = await fetch('/api/blogs', {
+        const res = await api('/api/blogs', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: json.stringify(payload)
+          body: JSON.stringify(payload)
         });
         blogFormCard.style.display = 'none';
         showToast('Blog article published successfully!');
@@ -1046,17 +1205,17 @@
     async function loadBlogs() {
       const tbody = document.getElementById('blogsTableBody');
       try {
-        const res = await fetch('/api/blogs');
+        const res = await api('/api/blogs');
         const blogs = await res.json();
         tbody.innerHTML = '';
         blogs.forEach(b => {
           tbody.innerHTML += `
             <tr>
-              <td><strong>${b.title}</strong></td>
-              <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:600;">${b.category}</span></td>
-              <td>${b.author}</td>
+              <td><strong>${esc(b.title)}</strong></td>
+              <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:600;">${esc(b.category)}</span></td>
+              <td>${esc(b.author)}</td>
               <td>${b.views || 0}</td>
-              <td><span class="badge-status published">${b.status}</span></td>
+              <td><span class="badge-status published">${esc(b.status)}</span></td>
               <td style="font-size:0.8rem; color:#64748b;">${(b.created_at || '').slice(0, 10)}</td>
               <td>
                 <button class="btn-action-icon btn-edit" onclick="editBlog(${b.id})" title="Edit">✏️</button>
@@ -1071,7 +1230,7 @@
     }
 
     window.editBlog = async function(id) {
-      const res = await fetch('/api/blogs');
+      const res = await api('/api/blogs');
       const blogs = await res.json();
       const b = blogs.find(x => x.id === id);
       if (!b) return;
@@ -1091,7 +1250,7 @@
 
     window.deleteBlog = async function(id) {
       if (!confirm('Are you sure you want to delete this article?')) return;
-      await fetch(`/api/blogs/${id}`, { method: 'DELETE' });
+      await api(`/api/blogs/${id}`, { method: 'DELETE' });
       showToast('Article deleted!');
       loadBlogs();
     };
@@ -1128,10 +1287,10 @@
         abstract: document.getElementById('pubAbstract').value
       };
 
-      await fetch('/api/publications', {
+      await api('/api/publications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: json.stringify(payload)
+        body: JSON.stringify(payload)
       });
       pubFormCard.style.display = 'none';
       showToast('Publication saved!');
@@ -1141,16 +1300,16 @@
     async function loadPublications() {
       const tbody = document.getElementById('pubsTableBody');
       try {
-        const res = await fetch('/api/publications');
+        const res = await api('/api/publications');
         const pubs = await res.json();
         tbody.innerHTML = '';
         pubs.forEach(p => {
           tbody.innerHTML += `
             <tr>
-              <td><strong>${p.title}</strong></td>
-              <td>${p.journal}</td>
-              <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-weight:700;">${p.year}</span></td>
-              <td><a href="${p.doi}" target="_blank" style="color:var(--secondary); font-size:0.82rem;">${p.doi ? 'Link &nearr;' : 'N/A'}</a></td>
+              <td><strong>${esc(p.title)}</strong></td>
+              <td>${esc(p.journal)}</td>
+              <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-weight:700;">${esc(p.year)}</span></td>
+              <td><a href="${/^https?:\/\//i.test(p.doi || '') ? esc(p.doi) : '#'}" target="_blank" rel="noopener" style="color:var(--secondary); font-size:0.82rem;">${p.doi ? 'Link &nearr;' : 'N/A'}</a></td>
               <td><strong>${p.clicks || 0}</strong></td>
               <td>
                 <button class="btn-action-icon btn-edit" onclick="editPub(${p.id})" title="Edit">✏️</button>
@@ -1165,7 +1324,7 @@
     }
 
     window.editPub = async function(id) {
-      const res = await fetch('/api/publications');
+      const res = await api('/api/publications');
       const pubs = await res.json();
       const p = pubs.find(x => x.id === id);
       if (!p) return;
@@ -1187,7 +1346,7 @@
 
     window.deletePub = async function(id) {
       if (!confirm('Are you sure you want to delete this publication?')) return;
-      await fetch(`/api/publications/${id}`, { method: 'DELETE' });
+      await api(`/api/publications/${id}`, { method: 'DELETE' });
       showToast('Publication removed!');
       loadPublications();
     };
@@ -1199,7 +1358,7 @@
       const statMsg = document.getElementById('statMessages');
 
       try {
-        const res = await fetch('/api/messages');
+        const res = await api('/api/messages');
         const msgs = await res.json();
         tbody.innerHTML = '';
         let unread = 0;
@@ -1208,13 +1367,13 @@
           if (!m.is_read) unread++;
           tbody.innerHTML += `
             <tr>
-              <td><strong>${m.name}</strong></td>
-              <td><a href="mailto:${m.email}" style="color:var(--secondary); font-weight:600;">${m.email}</a></td>
-              <td>${m.subject || 'No subject'}</td>
-              <td style="max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.message}</td>
-              <td style="font-size:0.8rem; color:#64748b;">${(m.created_at || '').slice(0, 16)}</td>
+              <td><strong>${esc(m.name)}</strong></td>
+              <td><a href="mailto:${encodeURIComponent(m.email)}" style="color:var(--secondary); font-weight:600;">${esc(m.email)}</a></td>
+              <td>${esc(m.subject || 'No subject')}</td>
+              <td style="max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(m.message)}">${esc(m.message)}</td>
+              <td style="font-size:0.8rem; color:#64748b;">${esc((m.created_at || '').slice(0, 16))}</td>
               <td>
-                <a href="mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject || 'Inquiry')}" class="btn-action-icon btn-edit" title="Reply via Email">✉️</a>
+                <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Inquiry'))}" onclick="markRead(${Number(m.id)})" class="btn-action-icon btn-edit" title="Reply via Email">✉️</a>
                 <button class="btn-action-icon btn-delete" onclick="deleteMessage(${m.id})" title="Delete">🗑️</button>
               </td>
             </tr>
@@ -1228,9 +1387,13 @@
       }
     }
 
+    window.markRead = function(id) {
+      api(`/api/messages/${id}/read`, { method: 'POST' }).then(loadMessages).catch(() => {});
+    };
+
     window.deleteMessage = async function(id) {
       if (!confirm('Delete this message?')) return;
-      await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+      await api(`/api/messages/${id}`, { method: 'DELETE' });
       showToast('Message deleted!');
       loadMessages();
     };
@@ -1238,7 +1401,7 @@
     /* ---------------- Profile Settings ---------------- */
     async function loadProfile() {
       try {
-        const res = await fetch('/api/data');
+        const res = await api('/api/data');
         const data = await res.json();
         const p = data.profile;
         if (!p) return;
@@ -1267,18 +1430,18 @@
         bio: document.getElementById('profBio').value
       };
 
-      await fetch('/api/profile', {
+      await api('/api/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: json.stringify(payload)
+        body: JSON.stringify(payload)
       });
       showToast('Profile updated across the entire website!');
     });
 
     async function exportBackup() {
-      const res = await fetch('/api/data');
+      const res = await api('/api/data');
       const data = await res.json();
-      const str = 'data:text/json;charset=utf-8,' + encodeURIComponent(json.stringify(data, null, 2));
+      const str = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
       const a = document.createElement('a');
       a.setAttribute('href', str);
       a.setAttribute('download', `david_buyoya_backup_${new Date().toISOString().slice(0,10)}.json`);

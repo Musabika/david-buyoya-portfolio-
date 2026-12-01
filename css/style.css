@@ -1361,6 +1361,13 @@ textarea.form-control {
   border: 1px solid #bbf7d0;
 }
 
+.form-alert.error {
+  display: block;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
 /* -----------------------------------------------
    FOOTER
 -------------------------------------------------- */

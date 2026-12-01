@@ -10,10 +10,66 @@ import json
 import sqlite3
 import os
 import urllib.parse
+import hashlib
+import hmac
+import secrets
+import time
 from datetime import datetime, timedelta
 
 PORT = 8000
 DB_FILE = os.path.join(os.path.dirname(__file__), "database.sqlite")
+
+# ---------------------------------------------------------------------------
+# Security settings
+# ---------------------------------------------------------------------------
+# Only these files and folders are served to visitors. Everything else in the
+# project folder (server.py, database.sqlite, notes) stays private.
+PUBLIC_FILES = {"/", "/index.html", "/admin.html", "/favicon.ico"}
+PUBLIC_DIRS = ("/css/", "/js/", "/assets/", "/images/")
+
+SESSION_HOURS = 12
+SESSIONS = {}  # token -> expiry timestamp (kept in memory; restart logs everyone out)
+
+# Field names the profile editor may change. The password is changed only
+# through /api/change-password.
+PROFILE_FIELDS = {"name", "title", "institution", "email", "phone", "location", "bio",
+                  "linkedin", "orcid", "scholar", "researchgate", "photo_url", "cv_url"}
+
+PROTECTED_GET = {"/api/messages", "/api/analytics"}
+
+MAX_BODY_BYTES = 200_000
+
+
+def hash_password(password, salt=None):
+    """Return 'salt$hash' using PBKDF2-SHA256 (standard library only)."""
+    salt = salt or secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 200_000)
+    return f"{salt}${digest.hex()}"
+
+
+def check_password(password, stored):
+    try:
+        salt, _ = stored.split("$", 1)
+    except (ValueError, AttributeError):
+        return False
+    return hmac.compare_digest(hash_password(password, salt), stored)
+
+
+def new_session():
+    token = secrets.token_urlsafe(32)
+    SESSIONS[token] = time.time() + SESSION_HOURS * 3600
+    return token
+
+
+def session_valid(token):
+    expiry = SESSIONS.get(token or "")
+    if not expiry:
+        return False
+    if expiry < time.time():
+        SESSIONS.pop(token, None)
+        return False
+    return True
+
 
 def get_db():
     conn = sqlite3.connect(DB_FILE)
@@ -195,80 +251,26 @@ Beyond controlling the destructive cereal stemborer and invasive fall armyworm (
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, b)
 
-    # Seed analytics if empty
-    c.execute("SELECT COUNT(*) FROM analytics")
-    if c.fetchone()[0] == 0:
-        countries = [
-            ("Rwanda", "Kigali", "Desktop"),
-            ("Rwanda", "Huye", "Mobile"),
-            ("United States", "New York", "Desktop"),
-            ("Belgium", "Brussels", "Desktop"),
-            ("Kenya", "Nairobi", "Mobile"),
-            ("Rwanda", "Kigali", "Mobile"),
-            ("Germany", "Berlin", "Desktop"),
-            ("Rwanda", "Gisenyi", "Desktop")
-        ]
-        now = datetime.now()
-        for i in range(28):
-            dt = now - timedelta(days=(28 - i) * 0.25)
-            country, city, device = countries[i % len(countries)]
-            c.execute("""
-            INSERT INTO analytics (type, target, ip, user_agent, device, country, city, referrer, timestamp)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                "pageview",
-                "/",
-                f"197.243.12.{10 + i}",
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-                device,
-                country,
-                city,
-                "Direct / Search",
-                dt.strftime("%Y-%m-%d %H:%M:%S")
-            ))
-        # Add clicks
-        for i in range(12):
-            dt = now - timedelta(hours=i*2)
-            c.execute("""
-            INSERT INTO analytics (type, target, ip, user_agent, device, country, city, referrer, timestamp)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                "click",
-                "doi_click",
-                f"197.243.12.{50 + i}",
-                "Mozilla/5.0",
-                "Desktop",
-                "Rwanda",
-                "Kigali",
-                "Publications Section",
-                dt.strftime("%Y-%m-%d %H:%M:%S")
-            ))
+    # Store the admin password as a salted hash, never as plain text.
+    # The first password comes from the ADMIN_PASSWORD environment variable,
+    # or "admin" if it is not set. Change it from the dashboard straight away.
+    c.execute("SELECT value FROM profile WHERE key='admin_password_hash'")
+    if c.fetchone() is None:
+        c.execute("SELECT value FROM profile WHERE key='admin_password'")
+        row = c.fetchone()
+        initial = row[0] if row else os.environ.get("ADMIN_PASSWORD", "admin")
+        c.execute("INSERT OR REPLACE INTO profile (key, value) VALUES ('admin_password_hash', ?)",
+                  (hash_password(initial),))
+    c.execute("DELETE FROM profile WHERE key='admin_password'")
 
-    # Seed messages if empty
-    c.execute("SELECT COUNT(*) FROM messages")
-    if c.fetchone()[0] == 0:
-        c.execute("""
-        INSERT INTO messages (name, email, subject, message, is_read, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            "Dr. Jean-Pierre Habimana",
-            "j.habimana@rfa.gov.rw",
-            "Remnant Forest Survey Phase II Collaboration",
-            "Dear David, thank you for the excellent terrestrial arthropod data collected during the January inventory. We would like to schedule a coordination meeting for the upcoming quarterly assessment.",
-            1,
-            (datetime.now() - timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")
-        ))
-        c.execute("""
-        INSERT INTO messages (name, email, subject, message, is_read, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            "Marie Claire Mukamana",
-            "m.mukamana@arcos-network.org",
-            "MuLaKiLa Project Seedling Survival Monitoring",
-            "Hello David, we are preparing the quarterly report on native tree planting density. Could you share your field observations regarding the nursery seedlings?",
-            0,
-            (datetime.now() - timedelta(hours=5)).strftime("%Y-%m-%d %H:%M:%S")
-        ))
+    # Earlier versions filled the database with made-up visitors and sample
+    # messages. Remove those once so the dashboard shows only real activity.
+    c.execute("SELECT value FROM profile WHERE key='demo_data_removed'")
+    if c.fetchone() is None:
+        c.execute("""DELETE FROM analytics WHERE ip LIKE '197.243.12.%'
+                     AND user_agent IN ('Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Mozilla/5.0')""")
+        c.execute("DELETE FROM messages WHERE email IN ('j.habimana@rfa.gov.rw', 'm.mukamana@arcos-network.org')")
+        c.execute("INSERT INTO profile (key, value) VALUES ('demo_data_removed', '1')")
 
     conn.commit()
     conn.close()
@@ -279,17 +281,29 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
+    def is_admin(self):
+        auth = self.headers.get("Authorization", "")
+        token = auth[7:] if auth.startswith("Bearer ") else ""
+        return session_valid(token)
+
+    def require_admin(self):
+        if self.is_admin():
+            return True
+        self.send_json({"error": "Login required"}, status=401)
+        return False
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        super().end_headers()
+
     def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_response(204)
         self.end_headers()
 
     def do_GET(self):
@@ -297,16 +311,23 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
+        if path in PROTECTED_GET and not self.require_admin():
+            return
+
         # API Routes
-        if path == "/api/data":
+        if path == "/api/session":
+            self.send_json({"logged_in": self.is_admin()})
+            return
+
+        elif path == "/api/data":
             conn = get_db()
             c = conn.cursor()
             
             # Profile
             c.execute("SELECT key, value FROM profile")
             profile = {r["key"]: r["value"] for r in c.fetchall()}
-            if "admin_password" in profile:
-                del profile["admin_password"]
+            for private_key in ("admin_password", "admin_password_hash", "demo_data_removed"):
+                profile.pop(private_key, None)
 
             # Blogs
             c.execute("SELECT * FROM blogs ORDER BY id DESC")
@@ -415,21 +436,49 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
-        # Default static file serving
-        return super().do_GET()
+        elif path.startswith("/api/"):
+            self.send_json({"error": "Endpoint not found"}, status=404)
+            return
+
+        # Static files: only the public site, never the code or database
+        if path in PUBLIC_FILES or (path.startswith(PUBLIC_DIRS) and ".." not in path):
+            return super().do_GET()
+        self.send_error(404, "Not found")
+
+    def do_HEAD(self):
+        path = urllib.parse.urlparse(self.path).path
+        if path in PUBLIC_FILES or (path.startswith(PUBLIC_DIRS) and ".." not in path):
+            return super().do_HEAD()
+        self.send_error(404, "Not found")
+
+    def list_directory(self, path):
+        self.send_error(404, "Not found")
+        return None
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
-        content_len = int(self.headers.get('Content-Length', 0))
+        try:
+            content_len = int(self.headers.get('Content-Length', 0))
+        except ValueError:
+            content_len = 0
+        if content_len > MAX_BODY_BYTES:
+            self.send_json({"error": "Request too large"}, status=413)
+            return
         post_body = self.rfile.read(content_len).decode('utf-8')
         data = {}
         if post_body:
             try:
                 data = json.loads(post_body)
             except Exception:
-                data = urllib.parse.parse_qs(post_body)
+                data = {}
+        if not isinstance(data, dict):
+            data = {}
+
+        # Everything except tracking, the contact form and login needs an admin session
+        if path not in ("/api/track", "/api/contact", "/api/login") and not self.require_admin():
+            return
 
         # Track visitor / clicks
         if path == "/api/track":
@@ -438,8 +487,10 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
             device = "Mobile" if any(k in user_agent.lower() for k in ["mobi", "android", "iphone"]) else "Desktop"
             t_type = data.get("type", "pageview")
             target = data.get("target", "/")
-            country = data.get("country", "Rwanda")
-            city = data.get("city", "Kigali")
+            country = str(data.get("country", "Unknown"))[:60]
+            city = str(data.get("city", "Unknown"))[:60]
+            t_type = "click" if t_type == "click" else "pageview"
+            target = str(target)[:200]
             referrer = data.get("referrer", self.headers.get('Referer', 'Direct'))
 
             conn = get_db()
@@ -455,10 +506,13 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
 
         # Contact form submission
         elif path == "/api/contact":
-            name = data.get("name", "")
-            email = data.get("email", "")
-            subject = data.get("subject", "")
-            message = data.get("message", "")
+            name = str(data.get("name", "")).strip()[:120]
+            email = str(data.get("email", "")).strip()[:200]
+            subject = str(data.get("subject", "")).strip()[:200]
+            message = str(data.get("message", "")).strip()[:5000]
+            if not name or "@" not in email or not message:
+                self.send_json({"status": "error", "message": "Please fill in your name, a valid email and a message."}, status=400)
+                return
 
             conn = get_db()
             c = conn.cursor()
@@ -473,17 +527,55 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
 
         # Admin Auth
         elif path == "/api/login":
-            password = data.get("password", "")
+            password = str(data.get("password", ""))
             conn = get_db()
             c = conn.cursor()
-            c.execute("SELECT value FROM profile WHERE key='admin_password'")
+            c.execute("SELECT value FROM profile WHERE key='admin_password_hash'")
             stored = c.fetchone()
             conn.close()
 
-            if stored and stored[0] == password:
-                self.send_json({"status": "success", "token": "admin-session-active"})
+            if stored and check_password(password, stored[0]):
+                is_default = check_password("admin", stored[0])
+                self.send_json({"status": "success", "token": new_session(), "default_password": is_default})
             else:
+                time.sleep(1)  # slow down password guessing
                 self.send_json({"status": "error", "message": "Invalid password"}, status=401)
+            return
+
+        elif path == "/api/logout":
+            auth = self.headers.get("Authorization", "")
+            SESSIONS.pop(auth[7:], None)
+            self.send_json({"status": "logged_out"})
+            return
+
+        elif path == "/api/change-password":
+            current = str(data.get("current_password", ""))
+            new = str(data.get("new_password", ""))
+            conn = get_db()
+            c = conn.cursor()
+            c.execute("SELECT value FROM profile WHERE key='admin_password_hash'")
+            stored = c.fetchone()
+            if not stored or not check_password(current, stored[0]):
+                conn.close()
+                self.send_json({"status": "error", "message": "Current password is wrong"}, status=400)
+                return
+            if len(new) < 8 or new == "admin":
+                conn.close()
+                self.send_json({"status": "error", "message": "New password must be at least 8 characters"}, status=400)
+                return
+            c.execute("UPDATE profile SET value=? WHERE key='admin_password_hash'", (hash_password(new),))
+            conn.commit()
+            conn.close()
+            self.send_json({"status": "success", "message": "Password changed"})
+            return
+
+        elif path.startswith("/api/messages/") and path.endswith("/read"):
+            m_id = path.split("/")[3]
+            conn = get_db()
+            conn.execute("UPDATE messages SET is_read=1 WHERE id=?", (m_id,))
+            conn.commit()
+            conn.close()
+            self.send_json({"status": "success"})
             return
 
         # Add / Edit Blog Post
@@ -551,7 +643,8 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
             conn = get_db()
             c = conn.cursor()
             for k, v in data.items():
-                c.execute("INSERT OR REPLACE INTO profile (key, value) VALUES (?, ?)", (k, str(v)))
+                if k in PROFILE_FIELDS:
+                    c.execute("INSERT OR REPLACE INTO profile (key, value) VALUES (?, ?)", (k, str(v)))
             conn.commit()
             conn.close()
             self.send_json({"status": "success", "message": "Profile updated successfully"})
@@ -561,6 +654,8 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json({"error": "Endpoint not found"}, status=404)
 
     def do_DELETE(self):
+        if not self.require_admin():
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         parts = path.strip("/").split("/")
@@ -587,14 +682,15 @@ class DynamicPortfolioHandler(http.server.SimpleHTTPRequestHandler):
 
 def run():
     init_db()
-    os.chdir(os.path.dirname(__file__))
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), DynamicPortfolioHandler) as httpd:
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    port = int(os.environ.get("PORT", PORT))
+    with socketserver.ThreadingTCPServer(("", port), DynamicPortfolioHandler) as httpd:
         print(f"======================================================")
         print(f"David Buyoya Dynamic Portfolio & Admin CMS running at:")
-        print(f"-> Local Website:    http://localhost:{PORT}")
-        print(f"-> Admin Portal:     http://localhost:{PORT}/admin.html")
-        print(f"Default admin password: admin")
+        print(f"-> Local Website:    http://localhost:{port}")
+        print(f"-> Admin Portal:     http://localhost:{port}/admin.html")
+        print(f"Log in to the dashboard and change the default password.")
         print(f"======================================================")
         try:
             httpd.serve_forever()

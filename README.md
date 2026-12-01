@@ -1,6 +1,6 @@
 # David Buyoya - Dynamic Portfolio & Graphical Admin Dashboard
 
-A dynamic research portfolio and content management system for **David Buyoya** (Research Fellow at UR-CoEB, University of Rwanda), built to match the aesthetic, layout, and architecture of [Alfred Daniel](https://www.alfreddaniel.com/).
+A dynamic research portfolio and content management system for **David Buyoya** (Research Fellow at UR-CoEB, University of Rwanda).
 
 ---
 
@@ -13,10 +13,12 @@ python server.py
 ```
 > **Zero External Dependencies**: Built entirely using Python's standard library (`http.server`, `sqlite3`, `json`, `urllib`). No `pip install` required!
 
+To use another port, set `PORT` (for example `set PORT=8080` on Windows).
+
 ### 2. Access the Application
 - **Main Portfolio**: [http://localhost:8000](http://localhost:8000)
 - **Admin Dashboard**: [http://localhost:8000/admin.html](http://localhost:8000/admin.html)
-- **Default Admin Password**: `admin` *(can be updated anytime via Admin Settings)*
+- **First Admin Password**: `admin`, or whatever you set in the `ADMIN_PASSWORD` environment variable before the first start. The dashboard warns you until you change it under **Profile & Settings**.
 
 ---
 
@@ -60,11 +62,11 @@ python server.py
 david-buyoya/
 ├── server.py              # Standalone Python REST API and static HTTP server
 ├── database.sqlite        # SQLite database containing profile, blogs, publications, analytics, messages
-├── index.html             # Dynamic frontend portfolio matching Alfred Daniel's architecture
+├── index.html             # Public portfolio website
 ├── admin.html             # Graphical Admin Dashboard with telemetry, CMS, and inbox
 ├── run.bat                # One-click Windows launch script
 ├── PORTFOLIO.md           # Full markdown CV portfolio documentation
-├── test_api.py            # Automated backend API and database verification test
+├── test_api.py            # End-to-end server checks (run: python test_api.py)
 ├── css/
 │   └── style.css          # Full responsive styling and animations
 └── js/
@@ -73,5 +75,9 @@ david-buyoya/
 
 ---
 
-## 🔒 Security Note
-Ensure you change the default password (`admin`) in the **Admin Settings** tab before exposing this service to a public network.
+## 🔒 Security
+- The dashboard asks for the admin password. Every change (blogs, publications, profile, deleting) and the private data (messages, visitor stats) need a logged-in session.
+- The password is stored as a salted PBKDF2 hash, never as plain text. Change it under **Profile & Settings** before putting the site online.
+- Only the public site (`index.html`, `admin.html`, `css/`, `js/`, `assets/`, `images/`) is served. `server.py`, `database.sqlite` and the notes cannot be downloaded.
+- `database.sqlite` is not stored in git. Use **Download Database Backup** in the dashboard to keep a copy.
+- Visitor statistics start empty and only count real visits.

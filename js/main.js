@@ -333,41 +333,53 @@ function initContactForm() {
   const submitBtn = form.querySelector('.btn-submit');
   const alertBox = document.getElementById('formAlert');
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const name = form.querySelector('#contactName').value.trim();
     const email = form.querySelector('#contactEmail').value.trim();
+    const subjectInput = form.querySelector('#contactSubject');
+    const subject = subjectInput ? subjectInput.value.trim() : '';
     const message = form.querySelector('#contactMessage').value.trim();
 
+    const showAlert = (kind, text) => {
+      if (!alertBox) return;
+      alertBox.className = `form-alert ${kind}`;
+      alertBox.textContent = text;
+      alertBox.style.display = 'block';
+    };
+
     if (!name || !email || !message) {
-      alert('Please fill out all required fields.');
+      showAlert('error', 'Please fill out all required fields.');
       return;
     }
 
     if (submitBtn) {
-      submitBtn.innerHTML = 'Sending message...';
+      submitBtn.textContent = 'Sending message...';
       submitBtn.disabled = true;
     }
 
-    setTimeout(() => {
-      if (submitBtn) {
-        submitBtn.innerHTML = 'Message Sent!';
-      }
-      if (alertBox) {
-        alertBox.className = 'form-alert success';
-        alertBox.textContent = `Murakoze, ${name}! Your message has been received. David Buyoya will reply to you shortly.`;
-        alertBox.style.display = 'block';
-      }
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Could not send');
+      showAlert('success', `Murakoze, ${name}! Your message has been received. David Buyoya will reply to you shortly.`);
       form.reset();
-
+      if (submitBtn) submitBtn.textContent = 'Message Sent!';
+    } catch (err) {
+      showAlert('error', `Sorry, the message could not be sent (${err.message}). Please email davidbuyoya@gmail.com directly.`);
+    } finally {
       setTimeout(() => {
         if (submitBtn) {
-          submitBtn.innerHTML = 'Submit Message &rarr;';
+          submitBtn.innerHTML = '<span>Submit Message</span> &rarr;';
           submitBtn.disabled = false;
         }
-      }, 4000);
-    }, 1000);
+      }, 3000);
+    }
   });
 }
 
