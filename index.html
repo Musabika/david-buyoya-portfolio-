@@ -13,9 +13,10 @@
   <!-- Google Fonts: Barlow & Caveat (Handwriting) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="icon" href="https://images.unsplash.com/photo-1598454444233-9dc334394ed3?auto=format&fit=crop&w=128&q=80" type="image/png">
 </head>
 <body>
@@ -417,7 +418,7 @@
             <div class="timeline-institution">UNESCO Funded Biosphere Reserve Assessment</div>
             <div class="timeline-location">📍 Mukura Forest and Biosphere Reserve, Western Rwanda</div>
             <p class="timeline-desc">
-              Conducted exhaustive environmental assessments of aquatic macroinvertebrates, water quality parameters, and terrestrial biodiversity in Mukura Forest and Biosphere Reserve. Research findings co-authored and published in the peer-reviewed <em>Rwanda Journal of Engineering, Science, Technology and Environment (RJESTE)</em>: <a href="https://dx.doi.org/10.4314/rjeste.v7i2.7" target="_blank" rel="noopener" data-track-click="doi_mukura" style="color:var(--accent-gold); font-weight:700;">DOI: 10.4314/rjeste.v7i2.7</a>.
+              Conducted exhaustive environmental assessments of aquatic macroinvertebrates, water quality parameters, and terrestrial biodiversity in Mukura Forest and Biosphere Reserve. Research findings co-authored and published in the peer-reviewed <em>Rwanda Journal of Engineering, Science, Technology and Environment (RJESTE)</em>: <a href="https://dx.doi.org/10.4314/rjeste.v7i2.7" target="_blank" rel="noopener" data-track-click="doi_mukura" style="color:var(--accent-ink); font-weight:700;">DOI: 10.4314/rjeste.v7i2.7</a>.
             </p>
           </div>
         </div>
@@ -862,13 +863,10 @@
       <div class="social-links social-links--footer" data-social-links aria-label="David Buyoya on social media"></div>
       <p class="footer-copy">&copy; 2026 by David Buyoya. All rights reserved.</p>
       <p class="footer-sub">Centre of Excellence in Biodiversity &amp; Natural Resource Management (CoEB) &bull; University of Rwanda</p>
+      <p style="margin-top:14px;"><a href="admin.html" class="footer-admin-link">Admin login</a></p>
     </div>
   </footer>
 
-  <!-- ==================== FLOATING ADMIN PILL ==================== -->
-  <a href="admin.html" id="floatingAdminPill" title="Open Admin CMS & Analytics" style="position:fixed; bottom:24px; left:24px; z-index:900; background:#0a1628; color:var(--accent-gold); border:1px solid rgba(201,139,44,0.4); padding:10px 18px; border-radius:30px; font-size:0.84rem; font-weight:700; box-shadow:0 6px 25px rgba(0,0,0,0.4); display:flex; align-items:center; gap:8px; backdrop-filter:blur(8px);">
-    <span>⚙️</span> Admin Portal &amp; Analytics
-  </a>
 
   <!-- ==================== LIGHTBOX MODAL ==================== -->
   <div class="modal-overlay lightbox-modal" id="lightboxModal">
@@ -898,7 +896,7 @@
       <button class="modal-close-btn" id="blogReaderClose" aria-label="Close Reader">&times;</button>
       <div class="modal-body" style="padding:36px;">
         <div style="margin-bottom:16px;">
-          <span id="readCategory" style="background:rgba(201,139,44,0.15); color:var(--accent-gold); font-size:0.8rem; font-weight:700; padding:4px 12px; border-radius:12px; text-transform:uppercase;"></span>
+          <span id="readCategory" style="background:var(--accent-soft); color:var(--accent-ink); font-size:0.8rem; font-weight:700; padding:4px 12px; border-radius:12px; text-transform:uppercase;"></span>
           <span id="readTime" style="margin-left:8px; font-size:0.8rem; color:#64748b;"></span>
         </div>
         <h1 id="readTitle" style="font-size:2rem; color:var(--primary); line-height:1.25; margin-bottom:12px;"></h1>
@@ -948,7 +946,7 @@
                 <p class="pub-authors"><strong>${pub.authors}</strong> &bull; ${pub.sponsor || ''}</p>
                 <p style="font-size:0.92rem; color:#334155; line-height:1.6; margin-bottom:14px;">${pub.abstract || ''}</p>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                  <span style="background:rgba(20,90,50,0.1); color:var(--accent-emerald); font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:12px;">${pub.tag}</span>
+                  <span style="background:var(--accent-soft); color:var(--accent-ink); font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:12px;">${pub.tag}</span>
                   <a href="${pub.doi}" target="_blank" rel="noopener" data-track-click="doi_${pub.id}" class="btn-primary" style="font-size:0.8rem; padding:6px 16px;">
                     Access Article / DOI &nearr;
                   </a>
@@ -968,7 +966,7 @@
                 <img src="${b.image_url}" alt="${b.title}" style="width:100%; height:180px; object-fit:cover;">
                 <div style="padding:22px; display:flex; flex-direction:column; flex-grow:1;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <span style="font-size:0.75rem; font-weight:700; color:var(--accent-gold); text-transform:uppercase;">${b.category}</span>
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--accent-ink); text-transform:uppercase;">${b.category}</span>
                     <span style="font-size:0.75rem; color:#94a3b8;">${b.read_time || '4 min'}</span>
                   </div>
                   <h3 style="font-size:1.2rem; color:var(--primary); font-weight:700; margin-bottom:8px; line-height:1.3;">${b.title}</h3>
@@ -998,7 +996,7 @@
                 <h3 class="pub-title">${pub.title}</h3>
                 <p class="pub-authors"><strong>${pub.authors}</strong> &bull; ${pub.sponsor || ''}</p>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                  <span style="background:rgba(20,90,50,0.1); color:var(--accent-emerald); font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:12px;">${pub.tag}</span>
+                  <span style="background:var(--accent-soft); color:var(--accent-ink); font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:12px;">${pub.tag}</span>
                   <a href="${pub.doi}" target="_blank" rel="noopener" class="btn-primary" style="font-size:0.8rem; padding:6px 16px;">
                     Access Article / DOI &nearr;
                   </a>

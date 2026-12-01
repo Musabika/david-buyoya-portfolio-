@@ -7,9 +7,10 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
 
   <style>
     /* Admin Specific Styling */
@@ -22,7 +23,7 @@
 
     .admin-sidebar {
       width: 260px;
-      background: #0a1628;
+      background: #0c2a22;
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -86,13 +87,13 @@
 
     .sidebar-item.active .sidebar-link,
     .sidebar-link:hover {
-      background: rgba(201, 139, 44, 0.15);
+      background: rgba(74, 222, 128, 0.15);
       color: #ffffff;
     }
 
     .sidebar-item.active .sidebar-link {
       background: var(--accent-gold);
-      color: #0a1628;
+      color: #0c2a22;
       font-weight: 700;
     }
 
@@ -380,7 +381,7 @@
     /* Login screen */
     .login-overlay {
       position: fixed; inset: 0; z-index: 9999;
-      background: #0a1628;
+      background: #0c2a22;
       display: flex; align-items: center; justify-content: center;
       padding: 16px;
     }
@@ -445,7 +446,7 @@
         <a href="#messages" class="sidebar-link">
           <span>📬</span>
           <span>Inquiries Inbox</span>
-          <span id="unreadBadge" style="margin-left:auto; background:var(--accent-gold); color:#0a1628; font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:10px;">0</span>
+          <span id="unreadBadge" style="margin-left:auto; background:var(--accent-gold); color:#0c2a22; font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:10px;">0</span>
         </a>
       </li>
       <li class="sidebar-item" data-tab="profileTab">
@@ -497,7 +498,7 @@
               <div class="metric-icon">👁️</div>
             </div>
             <div class="metric-value" id="statPageviews">28</div>
-            <div class="metric-sub">&uarr; 14% this week</div>
+            <div class="metric-sub">All time</div>
           </div>
 
           <div class="metric-card">
@@ -506,7 +507,7 @@
               <div class="metric-icon">👥</div>
             </div>
             <div class="metric-value" id="statVisitors">14</div>
-            <div class="metric-sub">&uarr; 8 new today</div>
+            <div class="metric-sub">Distinct visitors, all time</div>
           </div>
 
           <div class="metric-card">
@@ -1172,8 +1173,8 @@
         <svg viewBox="0 0 540 210" style="width:100%; height:100%; overflow:visible;">
           <defs>
             <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#c98b2c" stop-opacity="0.35"/>
-              <stop offset="100%" stop-color="#c98b2c" stop-opacity="0.0"/>
+              <stop offset="0%" stop-color="#15803d" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#15803d" stop-opacity="0.0"/>
             </linearGradient>
           </defs>
           <line x1="20" y1="190" x2="520" y2="190" stroke="#e2e8f0" stroke-width="1"/>
@@ -1181,10 +1182,10 @@
           <line x1="20" y1="40" x2="520" y2="40" stroke="#f1f5f9" stroke-dasharray="4"/>
 
           <path d="${areaD}" fill="url(#chartGrad)" />
-          <path d="${pathD}" fill="none" stroke="#c98b2c" stroke-width="3" stroke-linecap="round"/>
+          <path d="${pathD}" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
 
           ${points.map(p => `
-            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#0a1628" stroke="#c98b2c" stroke-width="2"/>
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#0c2a22" stroke="#15803d" stroke-width="2"/>
             <text x="${p.x}" y="206" font-size="10" fill="#64748b" text-anchor="middle">${p.day.slice(5)}</text>
             <text x="${p.x}" y="${p.y - 10}" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">${p.count}</text>
           `).join('')}
