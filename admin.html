@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard &bull; David Buyoya CMS</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+
+  <style>
+    /* Admin Specific Styling */
+    body.admin-body {
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .admin-sidebar {
+      width: 260px;
+      background: #0c2a22;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+      transition: var(--transition);
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar-brand span {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-item {
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #94a3b8;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .sidebar-item.active .sidebar-link,
+    .sidebar-link:hover {
+      background: rgba(74, 222, 128, 0.15);
+      color: #ffffff;
+    }
+
+    .sidebar-item.active .sidebar-link {
+      background: var(--accent-gold);
+      color: #0c2a22;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-main {
+      margin-left: 260px;
+      flex-grow: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      width: calc(100% - 260px);
+    }
+
+    .admin-topbar {
+      background: #ffffff;
+      padding: 16px 32px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .topbar-title h1 {
+      font-size: 1.45rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .admin-content {
+      padding: 32px;
+      flex-grow: 1;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Metric Cards */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(17, 56, 89, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .metric-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .metric-sub {
+      font-size: 0.8rem;
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    /* Charts Section */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .chart-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    .chart-box-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tables */
+    .admin-table-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .table-toolbar {
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .admin-table th {
+      background: #f8fafc;
+      padding: 12px 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .admin-table td {
+      padding: 14px 20px;
+      font-size: 0.88rem;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .admin-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge-status {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+
+    .badge-status.published,
+    .badge-status.read {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-status.draft,
+    .badge-status.unread {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* Modal Form / Drawer */
+    .form-drawer {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      margin-bottom: 28px;
+    }
+
+    .btn-action-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .btn-edit { background: #e0f2fe; color: #0284c7; }
+    .btn-edit:hover { background: #0284c7; color: #fff; }
+    .btn-delete { background: #fee2e2; color: #dc2626; margin-left: 4px; }
+    .btn-delete:hover { background: #dc2626; color: #fff; }
+
+    /* Toast Notification */
+    .admin-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 22px;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .admin-sidebar { width: 70px; }
+      .admin-sidebar .sidebar-brand span,
+      .admin-sidebar .sidebar-link span,
+      .admin-sidebar .sidebar-footer { display: none; }
+      .admin-main { margin-left: 70px; width: calc(100% - 70px); }
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+    /* Login screen */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #0c2a22;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .login-overlay.hidden { display: none; }
+    .login-card {
+      background: #fff; border-radius: 12px; padding: 32px;
+      width: 100%; max-width: 380px; box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+    .login-card h2 { font-size: 1.3rem; color: #0f172a; margin-bottom: 4px; }
+    .login-card p { font-size: .88rem; color: #64748b; margin-bottom: 20px; }
+    .login-error { color: #b91c1c; font-size: .85rem; min-height: 1.2em; margin-top: 10px; }
+    .warn-banner {
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      padding: 10px 14px; border-radius: 8px; font-size: .88rem; margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- ==================== LOGIN ==================== -->
+  <div class="login-overlay" id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <h2>Admin login</h2>
+      <p>Enter the dashboard password to manage the website.</p>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; margin-top:14px; padding:10px;">Log in</button>
+      <div class="login-error" id="loginError"></div>
+      <a href="index.html" style="display:block; margin-top:14px; font-size:.85rem; color:#64748b;">&larr; Back to website</a>
+    </form>
+  </div>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <h2>David Buyoya</h2>
+      <span>Admin Control Portal</span>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item active" data-tab="analyticsTab">
+        <a href="#analytics" class="sidebar-link">
+          <span>📊</span>
+          <span>Analytics &amp; Traffic</span>
+        </a>
+      </li>
+      <li class="sidebar-item" data-tab="blogsTab">
+        <a href="#blogs" class="sidebar-link">
+          <span>📝</span>
+          <span>Manage Blog Posts</span>
+        </a>
+      </li>
+      <li class="sidebar-item" data-tab="publicationsTab">
+        <a href="#publications" class="sidebar-link">
+          <span>📚</span>
+          <span>Manage Publications</span>
+        </a>
+      </li>
+      <li class="sidebar-item" data-tab="messagesTab">
+        <a href="#messages" class="sidebar-link">
+          <span>📬</span>
+          <span>Inquiries Inbox</span>
+          <span id="unreadBadge" style="margin-left:auto; background:var(--accent-gold); color:#0c2a22; font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:10px;">0</span>
+        </a>
+      </li>
+      <li class="sidebar-item" data-tab="profileTab">
+        <a href="#profile" class="sidebar-link">
+          <span>👤</span>
+          <span>Profile &amp; Settings</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="index.html" target="_blank" style="color:var(--accent-gold); font-size:0.85rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+        <span>🌐</span> View Live Website &nearr;
+      </a>
+      <button id="logoutBtn" style="color:#94a3b8; font-size:0.82rem; text-align:left; padding:4px 0;">
+        🚪 Log Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="admin-main">
+
+    <!-- TopBar -->
+    <header class="admin-topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitleHeading">Analytics &amp; Visitor Tracking</h1>
+      </div>
+      <div class="topbar-actions">
+        <span style="font-size:0.85rem; color:#64748b; font-weight:500;">
+          Status: <strong style="color:#10b981;">● Online &bull; Live DB</strong>
+        </span>
+        <button id="refreshDataBtn" class="btn-outline" style="padding:6px 14px; font-size:0.82rem; color:#0f172a; border-color:#cbd5e1;">
+          🔄 Refresh
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+
+      <!-- ==================== TAB 1: ANALYTICS & TRAFFIC ==================== -->
+      <section id="analyticsTab" class="tab-content active">
+
+        <!-- Metrics Grid -->
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Total Pageviews</span>
+              <div class="metric-icon">👁️</div>
+            </div>
+            <div class="metric-value" id="statPageviews">28</div>
+            <div class="metric-sub">All time</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Unique Visitors</span>
+              <div class="metric-icon">👥</div>
+            </div>
+            <div class="metric-value" id="statVisitors">14</div>
+            <div class="metric-sub">Distinct visitors, all time</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Total Clicks &amp; Downloads</span>
+              <div class="metric-icon">🖱️</div>
+            </div>
+            <div class="metric-value" id="statClicks">12</div>
+            <div class="metric-sub">DOI &amp; CV downloads</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Inquiries Received</span>
+              <div class="metric-icon">📬</div>
+            </div>
+            <div class="metric-value" id="statMessages">2</div>
+            <div class="metric-sub">Direct contact form</div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+          <!-- 7-Day Trend SVG Area Chart -->
+          <div class="chart-box">
+            <div class="chart-box-title">
+              <span>Traffic Trend (Last 7 Days)</span>
+              <span style="font-size:0.8rem; color:#64748b; font-weight:500;">Daily Pageviews</span>
+            </div>
+            
+            <div style="height:220px; width:100%; position:relative;" id="trendChartContainer">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Geographies & Devices -->
+          <div class="chart-box">
+            <div class="chart-box-title">
+              <span>Top Visitor Locations</span>
+            </div>
+            <div id="countriesContainer" style="display:flex; flex-direction:column; gap:12px;">
+              <!-- Rendered via JS -->
+            </div>
+
+            <div style="margin-top:24px; padding-top:16px; border-top:1px solid #f1f5f9;">
+              <div class="chart-box-title" style="margin-bottom:10px;">
+                <span>Device Distribution</span>
+              </div>
+              <div id="devicesContainer" style="display:flex; gap:10px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Visitors Table -->
+        <div class="admin-table-card">
+          <div class="table-toolbar">
+            <h3 style="font-size:1.1rem; color:#0f172a; font-weight:700;">Live Visitor Activity Log</h3>
+            <span style="font-size:0.85rem; color:#64748b;">Tracks IP, device, country, and action</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Type</th>
+                  <th>IP Address</th>
+                  <th>Country &amp; City</th>
+                  <th>Device</th>
+                  <th>Target / Action</th>
+                  <th>Referrer</th>
+                </tr>
+              </thead>
+              <tbody id="recentVisitorsBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: BLOG MANAGEMENT ==================== -->
+      <section id="blogsTab" class="tab-content">
+
+        <!-- New Post Action Bar -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:1.3rem; color:#0f172a; font-weight:700;">Blog Articles &bull; Field Essays</h2>
+            <p style="font-size:0.88rem; color:#64748b;">Create, edit, and publish stories on myrmecology, remnant forests, and biodiversity.</p>
+          </div>
+          <button id="openNewBlogBtn" class="btn-primary" style="padding:8px 18px; font-size:0.85rem;">
+            + Create New Blog Post
+          </button>
+        </div>
+
+        <!-- Post Creation / Edit Form (Toggleable) -->
+        <div class="form-drawer" id="blogFormCard" style="display:none;">
+          <h3 style="font-size:1.25rem; color:#0f172a; font-weight:700; margin-bottom:16px;" id="blogFormHeading">Create New Blog Article</h3>
+          <form id="blogForm">
+            <input type="hidden" id="blogId">
+            <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label">Article Title *</label>
+                <input type="text" id="blogTitle" class="form-control" placeholder="e.g. Ant Taxonomy in the Albertine Rift" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category *</label>
+                <select id="blogCategory" class="form-control">
+                  <option value="Taxonomy & Myrmecology">Taxonomy &amp; Myrmecology</option>
+                  <option value="Conservation Ecology">Conservation Ecology</option>
+                  <option value="Agro-Ecology">Agro-Ecology</option>
+                  <option value="Bioacoustics">Bioacoustics</option>
+                  <option value="Fieldwork Stories">Fieldwork Stories</option>
+                  <option value="General Ecology">General Ecology</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label">Cover Image URL</label>
+                <input type="url" id="blogImage" class="form-control" placeholder="https://images.unsplash.com/...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Estimated Read Time</label>
+                <input type="text" id="blogReadTime" class="form-control" placeholder="e.g. 5 min read">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Short Summary / Excerpt *</label>
+              <textarea id="blogSummary" class="form-control" style="min-height:70px;" placeholder="Brief summary of the article..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Full Article Content * (Markdown / Paragraphs supported)</label>
+              <textarea id="blogContent" class="form-control" style="min-height:180px;" placeholder="Write your full article text here..." required></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+              <button type="button" id="cancelBlogBtn" class="btn-outline" style="padding:8px 18px; font-size:0.85rem; color:#64748b; border-color:#cbd5e1;">Cancel</button>
+              <button type="submit" class="btn-primary" style="padding:8px 22px; font-size:0.85rem;">Save &amp; Publish Article</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Blogs Table -->
+        <div class="admin-table-card">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Author</th>
+                  <th>Views</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blogsTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 3: PUBLICATION MANAGEMENT ==================== -->
+      <section id="publicationsTab" class="tab-content">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:1.3rem; color:#0f172a; font-weight:700;">Publications &amp; Reports</h2>
+            <p style="font-size:0.88rem; color:#64748b;">Manage academic papers, UNESCO assessments, and technical bulletins.</p>
+          </div>
+          <button id="openNewPubBtn" class="btn-primary" style="padding:8px 18px; font-size:0.85rem;">
+            + Add New Publication
+          </button>
+        </div>
+
+        <!-- Publication Form -->
+        <div class="form-drawer" id="pubFormCard" style="display:none;">
+          <h3 style="font-size:1.25rem; color:#0f172a; font-weight:700; margin-bottom:16px;" id="pubFormHeading">Add New Publication</h3>
+          <form id="pubForm">
+            <input type="hidden" id="pubId">
+            <div class="form-group">
+              <label class="form-label">Article Title *</label>
+              <input type="text" id="pubTitle" class="form-control" placeholder="e.g. Assessment of Biodiversity and Water Quality of Mukura Forest..." required>
+            </div>
+
+            <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label">Journal / Publisher Venue *</label>
+                <input type="text" id="pubJournal" class="form-control" placeholder="e.g. Rwanda Journal of Engineering, Science, Technology..." required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Year *</label>
+                <input type="text" id="pubYear" class="form-control" placeholder="2024" required>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label">Authors List *</label>
+                <input type="text" id="pubAuthors" class="form-control" placeholder="David Buyoya, et al." required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">DOI / External Link</label>
+                <input type="url" id="pubDoi" class="form-control" placeholder="https://dx.doi.org/10.4314/...">
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label">Funding / Supporting Agency</label>
+                <input type="text" id="pubSponsor" class="form-control" placeholder="e.g. Funded by UNESCO Biosphere Reserve Initiative">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category Tag</label>
+                <select id="pubTag" class="form-control">
+                  <option value="Peer-Reviewed Article">Peer-Reviewed Article</option>
+                  <option value="Technical Assessment">Technical Assessment</option>
+                  <option value="Conference Paper">Conference Paper</option>
+                  <option value="Extension Report">Extension Report</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Abstract / Summary</label>
+              <textarea id="pubAbstract" class="form-control" style="min-height:90px;" placeholder="Exhaustive summary of the publication findings..."></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+              <button type="button" id="cancelPubBtn" class="btn-outline" style="padding:8px 18px; font-size:0.85rem; color:#64748b; border-color:#cbd5e1;">Cancel</button>
+              <button type="submit" class="btn-primary" style="padding:8px 22px; font-size:0.85rem;">Save Publication</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Publications Table -->
+        <div class="admin-table-card">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Journal</th>
+                  <th>Year</th>
+                  <th>DOI Link</th>
+                  <th>Clicks</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pubsTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 4: INQUIRIES INBOX ==================== -->
+      <section id="messagesTab" class="tab-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:1.3rem; color:#0f172a; font-weight:700;">Inquiries &amp; Messages</h2>
+            <p style="font-size:0.88rem; color:#64748b;">Direct inquiries received through your website's contact form.</p>
+          </div>
+        </div>
+
+        <div class="admin-table-card">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Sender</th>
+                  <th>Email</th>
+                  <th>Subject</th>
+                  <th>Message Preview</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="messagesTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PROFILE & SETTINGS ==================== -->
+      <section id="profileTab" class="tab-content">
+        <div style="max-width:800px;">
+          <h2 style="font-size:1.3rem; color:#0f172a; font-weight:700; margin-bottom:8px;">Profile &amp; Account Settings</h2>
+          <p style="font-size:0.88rem; color:#64748b; margin-bottom:24px;">Update contact details, institutional affiliations, and security.</p>
+          <div class="warn-banner" id="defaultPwBanner" style="display:none;">
+            You are still using the default password <strong>admin</strong>. Change it below before putting the site online.
+          </div>
+
+          <div class="form-drawer">
+            <form id="profileForm">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" id="profName" class="form-control" value="David Buyoya" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Professional Title</label>
+                  <input type="text" id="profTitle" class="form-control" value="UR-CoEB Research Fellow &amp; Biodiversity Specialist" required>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label">Institutional Affiliation</label>
+                <input type="text" id="profInst" class="form-control" value="Centre of Excellence in Biodiversity and Natural Resource Management (CoEB), University of Rwanda" required>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+                <div class="form-group">
+                  <label class="form-label">Email Address</label>
+                  <input type="email" id="profEmail" class="form-control" value="davidbuyoya@gmail.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone / WhatsApp</label>
+                  <input type="text" id="profPhone" class="form-control" value="+250 782 079 199" required>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label">Location</label>
+                <input type="text" id="profLoc" class="form-control" value="Kigali / Huye, Rwanda">
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label">Biography Summary</label>
+                <textarea id="profBio" class="form-control" style="min-height:90px;">MSc Candidate in Biodiversity Conservation &amp; Natural Resources Management and UR-CoEB Research Fellow dedicated to ecological monitoring, ant and terrestrial arthropod taxonomy, landscape integrity assessments, and ecosystem restoration across Rwanda and the Albertine Rift.</textarea>
+              </div>
+
+              <h3 style="font-size:1.05rem; color:#0f172a; font-weight:700; margin:24px 0 4px;">Social media</h3>
+              <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px;">Paste the full link to each account. An icon appears on the website only for links you fill in. Email and WhatsApp icons use the contact details above.</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px 16px;">
+                <div class="form-group">
+                  <label class="form-label" for="soc_linkedin">LinkedIn</label>
+                  <input type="url" id="soc_linkedin" data-social="linkedin" class="form-control" placeholder="https://www.linkedin.com/in/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_scholar">Google Scholar</label>
+                  <input type="url" id="soc_scholar" data-social="scholar" class="form-control" placeholder="https://scholar.google.com/citations?user=..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_orcid">ORCID</label>
+                  <input type="url" id="soc_orcid" data-social="orcid" class="form-control" placeholder="https://orcid.org/0000-..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_researchgate">ResearchGate</label>
+                  <input type="url" id="soc_researchgate" data-social="researchgate" class="form-control" placeholder="https://www.researchgate.net/profile/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_x">X (Twitter)</label>
+                  <input type="url" id="soc_x" data-social="x" class="form-control" placeholder="https://x.com/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_facebook">Facebook</label>
+                  <input type="url" id="soc_facebook" data-social="facebook" class="form-control" placeholder="https://www.facebook.com/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_instagram">Instagram</label>
+                  <input type="url" id="soc_instagram" data-social="instagram" class="form-control" placeholder="https://www.instagram.com/..." pattern="https://.*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="soc_youtube">YouTube</label>
+                  <input type="url" id="soc_youtube" data-social="youtube" class="form-control" placeholder="https://www.youtube.com/@..." pattern="https://.*">
+                </div>
+              </div>
+
+              <div style="padding-top:16px; border-top:1px solid #e2e8f0; margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+                <button type="submit" class="btn-primary" style="padding:10px 24px;">Save Profile Changes</button>
+                <button type="button" id="backupDataBtn" class="btn-outline" style="font-size:0.82rem; color:#0f172a; border-color:#cbd5e1;">💾 Download Database Backup</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="form-drawer" style="margin-top:24px;">
+            <h3 style="font-size:1.05rem; color:#0f172a; font-weight:700; margin-bottom:14px;">Change admin password</h3>
+            <form id="passwordForm">
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="pwCurrent">Current password</label>
+                <input type="password" id="pwCurrent" class="form-control" autocomplete="current-password" required>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="pwNew">New password (8+ characters)</label>
+                  <input type="password" id="pwNew" class="form-control" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pwConfirm">Repeat new password</label>
+                  <input type="password" id="pwConfirm" class="form-control" minlength="8" autocomplete="new-password" required>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" style="padding:10px 24px;">Change password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Notification Toast -->
+  <div class="admin-toast" id="adminToast">Action completed successfully</div>
+
+  <script>
+    /* ---------------- Login & secure requests ---------------- */
+    const TOKEN_KEY = 'dbAdminToken';
+    function getToken() {
+      try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return window.__adminToken || ''; }
+    }
+    function setToken(t) {
+      window.__adminToken = t;
+      try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    }
+
+    // Escape text before putting it into the page, so a visitor's message
+    // can never inject code into the dashboard.
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    // fetch() wrapper that sends the login token and shows the login screen if it expired.
+    async function api(url, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      const token = getToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(url, Object.assign({}, options, { headers }));
+      if (res.status === 401 && url !== '/api/login') {
+        setToken('');
+        showLogin('Your session ended. Please log in again.');
+        throw new Error('Login required');
+      }
+      return res;
+    }
+
+    function showLogin(msg) {
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('loginError').textContent = msg || '';
+      document.getElementById('loginPassword').focus();
+    }
+
+    function loadAll() {
+      loadAnalytics();
+      loadBlogs();
+      loadPublications();
+      loadMessages();
+      loadProfile();
+    }
+
+    async function startDashboard() {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      loadAll();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('loginPassword').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.token) {
+        setToken(data.token);
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('defaultPwBanner').style.display = data.default_password ? 'block' : 'none';
+        startDashboard();
+        if (data.default_password) showToast('Please change the default password in Profile settings.');
+      } else {
+        document.getElementById('loginError').textContent = data.message || 'Login failed';
+      }
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const current = document.getElementById('pwCurrent').value;
+      const next = document.getElementById('pwNew').value;
+      if (next !== document.getElementById('pwConfirm').value) {
+        showToast('The new passwords do not match.');
+        return;
+      }
+      const res = await api('/api/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_password: current, new_password: next })
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || (res.ok ? 'Password changed' : 'Could not change password'));
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('defaultPwBanner').style.display = 'none';
+      }
+    });
+
+    // Admin Dashboard Logic
+    document.addEventListener('DOMContentLoaded', async () => {
+      initTabs();
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try { await api('/api/logout', { method: 'POST' }); } catch (e) {}
+        setToken('');
+        showLogin('You have logged out.');
+      });
+      if (getToken()) {
+        try {
+          const res = await api('/api/session');
+          const data = await res.json();
+          if (data.logged_in) { startDashboard(); } else { setToken(''); showLogin(); }
+        } catch (e) { /* login screen already shown */ }
+      } else {
+        showLogin();
+      }
+
+      document.getElementById('refreshDataBtn').addEventListener('click', () => {
+        loadAnalytics();
+        loadBlogs();
+        loadPublications();
+        loadMessages();
+        showToast('Data refreshed from live database!');
+      });
+
+      document.getElementById('backupDataBtn').addEventListener('click', exportBackup);
+    });
+
+    /* ---------------- Tab Switching ---------------- */
+    function initTabs() {
+      const items = document.querySelectorAll('.sidebar-item');
+      const contents = document.querySelectorAll('.tab-content');
+      const heading = document.getElementById('pageTitleHeading');
+
+      const titles = {
+        analyticsTab: 'Analytics & Visitor Tracking',
+        blogsTab: 'Manage Blog Articles',
+        publicationsTab: 'Manage Publications & Reports',
+        messagesTab: 'Inquiries & Contact Messages',
+        profileTab: 'Profile & Account Settings'
+      };
+
+      items.forEach(item => {
+        item.addEventListener('click', () => {
+          items.forEach(i => i.classList.remove('active'));
+          contents.forEach(c => c.classList.remove('active'));
+
+          item.classList.add('active');
+          const target = item.getAttribute('data-tab');
+          const content = document.getElementById(target);
+          if (content) content.classList.add('active');
+
+          if (heading && titles[target]) {
+            heading.textContent = titles[target];
+          }
+        });
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('adminToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    /* ---------------- Analytics ---------------- */
+    async function loadAnalytics() {
+      try {
+        const res = await api('/api/analytics');
+        if (!res.ok) throw new Error('API offline');
+        const data = await res.json();
+
+        document.getElementById('statPageviews').textContent = data.total_views;
+        document.getElementById('statVisitors').textContent = data.unique_visitors;
+        document.getElementById('statClicks').textContent = data.total_clicks;
+
+        // Render Trend SVG Chart
+        renderTrendChart(data.daily_trend);
+
+        // Render Countries
+        const cContainer = document.getElementById('countriesContainer');
+        cContainer.innerHTML = '';
+        data.countries.forEach(c => {
+          const pct = Math.min(100, Math.round((c.count / (data.total_views || 1)) * 100));
+          cContainer.innerHTML += `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;">
+                <span><strong>${esc(c.country)}</strong></span>
+                <span style="color:#64748b;">${c.count} views (${pct}%)</span>
+              </div>
+              <div style="height:6px; background:#f1f5f9; border-radius:3px; overflow:hidden;">
+                <div style="width:${pct}%; height:100%; background:var(--accent-gold); border-radius:3px;"></div>
+              </div>
+            </div>
+          `;
+        });
+
+        // Render Devices
+        const dContainer = document.getElementById('devicesContainer');
+        dContainer.innerHTML = '';
+        data.devices.forEach(d => {
+          dContainer.innerHTML += `
+            <div style="flex:1; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:1.1rem;">${d.device === 'Mobile' ? '📱' : '💻'}</div>
+              <strong style="font-size:0.88rem; color:#0f172a;">${esc(d.device)}</strong>
+              <div style="font-size:0.75rem; color:#64748b;">${d.count} visits</div>
+            </div>
+          `;
+        });
+
+        // Render Recent Visitors Table
+        const vBody = document.getElementById('recentVisitorsBody');
+        vBody.innerHTML = '';
+        data.recent_visitors.forEach(v => {
+          vBody.innerHTML += `
+            <tr>
+              <td style="font-size:0.8rem; color:#64748b;">${esc(v.timestamp)}</td>
+              <td><span class="badge-status ${v.type === 'pageview' ? 'published' : 'draft'}">${esc(v.type)}</span></td>
+              <td><code>${esc(v.ip)}</code></td>
+              <td><strong>${esc(v.country)}</strong>, ${esc(v.city)}</td>
+              <td>${esc(v.device)}</td>
+              <td style="color:var(--secondary); font-weight:600;">${esc(v.target)}</td>
+              <td style="font-size:0.8rem; color:#64748b;">${esc(v.referrer || 'Direct')}</td>
+            </tr>
+          `;
+        });
+
+      } catch (e) {
+        console.warn('Analytics load error (running statically):', e);
+      }
+    }
+
+    function renderTrendChart(trendData) {
+      const container = document.getElementById('trendChartContainer');
+      if (!container || !trendData || !trendData.length) return;
+
+      const maxCount = Math.max(...trendData.map(d => d.count), 5);
+      const points = trendData.map((d, i) => {
+        const x = (i / (trendData.length - 1 || 1)) * 480 + 30;
+        const y = 180 - (d.count / maxCount) * 140;
+        return { x, y, day: d.day, count: d.count };
+      });
+
+      const pathD = points.reduce((acc, p, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`, '');
+      const areaD = `${pathD} L ${points[points.length-1].x} 190 L ${points[0].x} 190 Z`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 540 210" style="width:100%; height:100%; overflow:visible;">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#15803d" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#15803d" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <line x1="20" y1="190" x2="520" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="20" y1="110" x2="520" y2="110" stroke="#f1f5f9" stroke-dasharray="4"/>
+          <line x1="20" y1="40" x2="520" y2="40" stroke="#f1f5f9" stroke-dasharray="4"/>
+
+          <path d="${areaD}" fill="url(#chartGrad)" />
+          <path d="${pathD}" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+
+          ${points.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#0c2a22" stroke="#15803d" stroke-width="2"/>
+            <text x="${p.x}" y="206" font-size="10" fill="#64748b" text-anchor="middle">${p.day.slice(5)}</text>
+            <text x="${p.x}" y="${p.y - 10}" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">${p.count}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    /* ---------------- Blogs CMS ---------------- */
+    const blogFormCard = document.getElementById('blogFormCard');
+    const openNewBlogBtn = document.getElementById('openNewBlogBtn');
+    const cancelBlogBtn = document.getElementById('cancelBlogBtn');
+    const blogForm = document.getElementById('blogForm');
+
+    openNewBlogBtn.addEventListener('click', () => {
+      blogForm.reset();
+      document.getElementById('blogId').value = '';
+      document.getElementById('blogFormHeading').textContent = 'Create New Blog Article';
+      blogFormCard.style.display = 'block';
+      blogFormCard.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    cancelBlogBtn.addEventListener('click', () => {
+      blogFormCard.style.display = 'none';
+    });
+
+    blogForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('blogId').value || null,
+        title: document.getElementById('blogTitle').value,
+        category: document.getElementById('blogCategory').value,
+        image_url: document.getElementById('blogImage').value,
+        read_time: document.getElementById('blogReadTime').value || '4 min read',
+        summary: document.getElementById('blogSummary').value,
+        content: document.getElementById('blogContent').value,
+        author: 'David Buyoya',
+        status: 'published'
+      };
+
+      try {
+        const res = await api('/api/blogs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        blogFormCard.style.display = 'none';
+        showToast('Blog article published successfully!');
+        loadBlogs();
+      } catch (err) {
+        alert('Saved locally!');
+        blogFormCard.style.display = 'none';
+      }
+    });
+
+    async function loadBlogs() {
+      const tbody = document.getElementById('blogsTableBody');
+      try {
+        const res = await api('/api/blogs');
+        const blogs = await res.json();
+        tbody.innerHTML = '';
+        blogs.forEach(b => {
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${esc(b.title)}</strong></td>
+              <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:600;">${esc(b.category)}</span></td>
+              <td>${esc(b.author)}</td>
+              <td>${b.views || 0}</td>
+              <td><span class="badge-status published">${esc(b.status)}</span></td>
+              <td style="font-size:0.8rem; color:#64748b;">${(b.created_at || '').slice(0, 10)}</td>
+              <td>
+                <button class="btn-action-icon btn-edit" onclick="editBlog(${b.id})" title="Edit">✏️</button>
+                <button class="btn-action-icon btn-delete" onclick="deleteBlog(${b.id})" title="Delete">🗑️</button>
+              </td>
+            </tr>
+          `;
+        });
+      } catch (e) {
+        console.warn('Blogs load error:', e);
+      }
+    }
+
+    window.editBlog = async function(id) {
+      const res = await api('/api/blogs');
+      const blogs = await res.json();
+      const b = blogs.find(x => x.id === id);
+      if (!b) return;
+
+      document.getElementById('blogId').value = b.id;
+      document.getElementById('blogTitle').value = b.title;
+      document.getElementById('blogCategory').value = b.category;
+      document.getElementById('blogImage').value = b.image_url;
+      document.getElementById('blogReadTime').value = b.read_time;
+      document.getElementById('blogSummary').value = b.summary;
+      document.getElementById('blogContent').value = b.content;
+
+      document.getElementById('blogFormHeading').textContent = 'Edit Blog Article';
+      blogFormCard.style.display = 'block';
+      blogFormCard.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.deleteBlog = async function(id) {
+      if (!confirm('Are you sure you want to delete this article?')) return;
+      await api(`/api/blogs/${id}`, { method: 'DELETE' });
+      showToast('Article deleted!');
+      loadBlogs();
+    };
+
+    /* ---------------- Publications CMS ---------------- */
+    const pubFormCard = document.getElementById('pubFormCard');
+    const openNewPubBtn = document.getElementById('openNewPubBtn');
+    const cancelPubBtn = document.getElementById('cancelPubBtn');
+    const pubForm = document.getElementById('pubForm');
+
+    openNewPubBtn.addEventListener('click', () => {
+      pubForm.reset();
+      document.getElementById('pubId').value = '';
+      document.getElementById('pubFormHeading').textContent = 'Add New Publication';
+      pubFormCard.style.display = 'block';
+      pubFormCard.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    cancelPubBtn.addEventListener('click', () => {
+      pubFormCard.style.display = 'none';
+    });
+
+    pubForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('pubId').value || null,
+        title: document.getElementById('pubTitle').value,
+        journal: document.getElementById('pubJournal').value,
+        year: document.getElementById('pubYear').value,
+        authors: document.getElementById('pubAuthors').value,
+        doi: document.getElementById('pubDoi').value,
+        sponsor: document.getElementById('pubSponsor').value,
+        tag: document.getElementById('pubTag').value,
+        abstract: document.getElementById('pubAbstract').value
+      };
+
+      await api('/api/publications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      pubFormCard.style.display = 'none';
+      showToast('Publication saved!');
+      loadPublications();
+    });
+
+    async function loadPublications() {
+      const tbody = document.getElementById('pubsTableBody');
+      try {
+        const res = await api('/api/publications');
+        const pubs = await res.json();
+        tbody.innerHTML = '';
+        pubs.forEach(p => {
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${esc(p.title)}</strong></td>
+              <td>${esc(p.journal)}</td>
+              <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-weight:700;">${esc(p.year)}</span></td>
+              <td><a href="${/^https?:\/\//i.test(p.doi || '') ? esc(p.doi) : '#'}" target="_blank" rel="noopener" style="color:var(--secondary); font-size:0.82rem;">${p.doi ? 'Link &nearr;' : 'N/A'}</a></td>
+              <td><strong>${p.clicks || 0}</strong></td>
+              <td>
+                <button class="btn-action-icon btn-edit" onclick="editPub(${p.id})" title="Edit">✏️</button>
+                <button class="btn-action-icon btn-delete" onclick="deletePub(${p.id})" title="Delete">🗑️</button>
+              </td>
+            </tr>
+          `;
+        });
+      } catch (e) {
+        console.warn('Pubs load error:', e);
+      }
+    }
+
+    window.editPub = async function(id) {
+      const res = await api('/api/publications');
+      const pubs = await res.json();
+      const p = pubs.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('pubId').value = p.id;
+      document.getElementById('pubTitle').value = p.title;
+      document.getElementById('pubJournal').value = p.journal;
+      document.getElementById('pubYear').value = p.year;
+      document.getElementById('pubAuthors').value = p.authors;
+      document.getElementById('pubDoi').value = p.doi;
+      document.getElementById('pubSponsor').value = p.sponsor;
+      document.getElementById('pubTag').value = p.tag;
+      document.getElementById('pubAbstract').value = p.abstract;
+
+      document.getElementById('pubFormHeading').textContent = 'Edit Publication';
+      pubFormCard.style.display = 'block';
+      pubFormCard.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.deletePub = async function(id) {
+      if (!confirm('Are you sure you want to delete this publication?')) return;
+      await api(`/api/publications/${id}`, { method: 'DELETE' });
+      showToast('Publication removed!');
+      loadPublications();
+    };
+
+    /* ---------------- Messages Inbox ---------------- */
+    async function loadMessages() {
+      const tbody = document.getElementById('messagesTableBody');
+      const badge = document.getElementById('unreadBadge');
+      const statMsg = document.getElementById('statMessages');
+
+      try {
+        const res = await api('/api/messages');
+        const msgs = await res.json();
+        tbody.innerHTML = '';
+        let unread = 0;
+
+        msgs.forEach(m => {
+          if (!m.is_read) unread++;
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${esc(m.name)}</strong></td>
+              <td><a href="mailto:${encodeURIComponent(m.email)}" style="color:var(--secondary); font-weight:600;">${esc(m.email)}</a></td>
+              <td>${esc(m.subject || 'No subject')}</td>
+              <td style="max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(m.message)}">${esc(m.message)}</td>
+              <td style="font-size:0.8rem; color:#64748b;">${esc((m.created_at || '').slice(0, 16))}</td>
+              <td>
+                <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Inquiry'))}" onclick="markRead(${Number(m.id)})" class="btn-action-icon btn-edit" title="Reply via Email">✉️</a>
+                <button class="btn-action-icon btn-delete" onclick="deleteMessage(${m.id})" title="Delete">🗑️</button>
+              </td>
+            </tr>
+          `;
+        });
+
+        if (badge) badge.textContent = unread;
+        if (statMsg) statMsg.textContent = msgs.length;
+      } catch (e) {
+        console.warn('Messages load error:', e);
+      }
+    }
+
+    window.markRead = function(id) {
+      api(`/api/messages/${id}/read`, { method: 'POST' }).then(loadMessages).catch(() => {});
+    };
+
+    window.deleteMessage = async function(id) {
+      if (!confirm('Delete this message?')) return;
+      await api(`/api/messages/${id}`, { method: 'DELETE' });
+      showToast('Message deleted!');
+      loadMessages();
+    };
+
+    /* ---------------- Profile Settings ---------------- */
+    async function loadProfile() {
+      try {
+        const res = await api('/api/data');
+        const data = await res.json();
+        const p = data.profile;
+        if (!p) return;
+
+        if (document.getElementById('profName')) document.getElementById('profName').value = p.name || '';
+        if (document.getElementById('profTitle')) document.getElementById('profTitle').value = p.title || '';
+        if (document.getElementById('profInst')) document.getElementById('profInst').value = p.institution || '';
+        if (document.getElementById('profEmail')) document.getElementById('profEmail').value = p.email || '';
+        if (document.getElementById('profPhone')) document.getElementById('profPhone').value = p.phone || '';
+        if (document.getElementById('profLoc')) document.getElementById('profLoc').value = p.location || '';
+        if (document.getElementById('profBio')) document.getElementById('profBio').value = p.bio || '';
+        document.querySelectorAll('[data-social]').forEach(input => {
+          input.value = p[input.dataset.social] || '';
+        });
+      } catch (e) {
+        console.warn('Profile load error:', e);
+      }
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('profName').value,
+        title: document.getElementById('profTitle').value,
+        institution: document.getElementById('profInst').value,
+        email: document.getElementById('profEmail').value,
+        phone: document.getElementById('profPhone').value,
+        location: document.getElementById('profLoc').value,
+        bio: document.getElementById('profBio').value
+      };
+      document.querySelectorAll('[data-social]').forEach(input => {
+        payload[input.dataset.social] = input.value.trim();
+      });
+
+      const res = await api('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(res.ok ? 'Profile updated across the entire website!' : (data.message || 'Could not save the profile'));
+    });
+
+    async function exportBackup() {
+      const res = await api('/api/data');
+      const data = await res.json();
+      const str = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', str);
+      a.setAttribute('download', `david_buyoya_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Database exported as JSON backup!');
+    }
+  </script>
+</body>
+</html>
