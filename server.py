@@ -37,6 +37,10 @@ SOCIAL_FIELDS = {"linkedin", "scholar", "orcid", "researchgate", "x", "facebook"
 PROFILE_FIELDS = {"name", "title", "institution", "email", "phone", "location", "bio",
                   "whatsapp", "photo_url", "cv_url"} | SOCIAL_FIELDS
 
+DEFAULT_LINKS = {
+    "orcid": "https://orcid.org/0009-0007-4643-2086",
+}
+
 PROTECTED_GET = {"/api/messages", "/api/analytics"}
 
 MAX_BODY_BYTES = 200_000
@@ -181,6 +185,11 @@ def init_db():
         }
         for k, v in default_profile.items():
             c.execute("INSERT INTO profile (key, value) VALUES (?, ?)", (k, v))
+
+    # Known links: added once if missing, so existing databases get them too.
+    # After that, the dashboard is the place to change them.
+    for key, value in DEFAULT_LINKS.items():
+        c.execute("INSERT OR IGNORE INTO profile (key, value) VALUES (?, ?)", (key, value))
 
     # Seed publications if empty
     c.execute("SELECT COUNT(*) FROM publications")

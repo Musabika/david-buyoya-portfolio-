@@ -501,5 +501,9 @@ window.renderSocialLinks = renderSocialLinks;
 
 // Show email + WhatsApp straight away, before the live profile loads
 document.addEventListener('DOMContentLoaded', () => {
-  renderSocialLinks({ email: 'davidbuyoya@gmail.com', phone: '+250 782 079 199' });
+  renderSocialLinks({
+    email: 'davidbuyoya@gmail.com',
+    phone: '+250 782 079 199',
+    orcid: 'https://orcid.org/0009-0007-4643-2086'
+  });
 });

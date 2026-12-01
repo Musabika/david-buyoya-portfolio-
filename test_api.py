@@ -63,6 +63,7 @@ def check(name, condition):
 # --- Public site ---------------------------------------------------------
 status, data = call("/api/data")
 check("public data loads", status == 200 and data["profile"]["name"] == "David Buyoya")
+check("ORCID link is set", data["profile"].get("orcid") == "https://orcid.org/0009-0007-4643-2086")
 check("password hash is never sent", not any("password" in k for k in data["profile"]))
 check("index page is served", call("/")[0] == 200)
 check("stylesheet is served", call("/css/style.css")[0] == 200)

@@ -14,7 +14,8 @@
 - **Languages:** 
   - English: Working Proficiency *(Writing, Oral, Reading, and Speaking)*
   - Kinyarwanda: Native
-- **LinkedIn / Research Profiles:** *[— Left Blank —]*
+- **ORCID:** [0009-0007-4643-2086](https://orcid.org/0009-0007-4643-2086)
+- **LinkedIn / Other Research Profiles:** *[— Left Blank —]*
 - **Personal Website:** *[— Left Blank —]*
 
 ---
